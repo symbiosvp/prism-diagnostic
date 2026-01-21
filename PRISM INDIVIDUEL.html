@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Diagnostic PRISM Individuel - SymBIOS V&P</title>
+   <style>
+       /* ===================================
+          PALETTE SYMBIOS V&P
+          =================================== */
+       :root {
+           --symbios-teal-deep: #1a4d5c;
+           --symbios-teal-primary: #2d7a8e;
+           --symbios-teal-medium: #4fa9bc;
+           --symbios-teal-light: #7bc8d4;
+           --symbios-teal-pale: #b8e5ed;
+           --symbios-teal-bg: #e8f6f8;
+           --symbios-nature: #5fa89d;
+           --symbios-nature-light: #a8d5ce;
+           --symbios-tech: #1a3d4d;
+           --symbios-tech-accent: #4d8ca6;
+           --symbios-text-primary: #1a3540;
+           --symbios-text-secondary: #4a6b78;
+           --symbios-text-muted: #6b8895;
+           --symbios-danger: #e74c3c;
+           --symbios-warning: #f39c12;
+           --symbios-success: #27ae60;
+           --symbios-bg-main: #ffffff;
+           --symbios-bg-light: #f8fbfc;
+           --symbios-border: #d4e8ed;
+           --symbios-shadow: rgba(29, 122, 142, 0.15);
+       }
+
+```
+   * {
+       margin: 0;
+       padding: 0;
+       box-sizing: border-box;
+   }
+
+   body {
+       font-family: 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+       background: linear-gradient(135deg, var(--symbios-teal-bg) 0%, var(--symbios-bg-light) 100%);
+       padding: 20px;
+       color: var(--symbios-text-primary);
+       line-height: 1.6;
+   }
+
+   .container {
+       max-width: 1000px;
+       margin: 0 auto;
+       background: var(--symbios-bg-main);
+       padding: 50px 60px;
+       box-shadow: 0 0 0 1px var(--symbios-border), 0 4px 20px var(--symbios-shadow);
+       position: relative;
+   }
+
+   .container::before,
+   .container::after {
+       content: '';
+       position: absolute;
+       width: 40px;
+       height: 40px;
+       border: 3px solid var(--symbios-teal-primary);
+   }
+
+   .container::before {
+       top: 0;
+       left: 0;
+       border-right: none;
+       border-bottom: none;
+   }
+
+   .container::after {
+       bottom: 0;
+       right: 0;
+       border-left: none;
+       border-top: none;
+   }
+
+   .header-brand {
+       text-align: center;
+       margin-bottom: 50px;
+       padding-bottom: 40px;
+       border-bottom: 2px solid var(--symbios-teal-primary);
+       position: relative;
+   }
+
+   .header-brand::after {
+       content: '';
+       position: absolute;
+       bottom: -2px;
+       left: 50%;
+       transform: translateX(-50%);
+       width: 200px;
+       height: 2px;
+       background: var(--symbios-nature);
+   }
+
+   .brand-logo {
+       font-size: 42px;
+       font-weight: 300;
+       margin-bottom: 8px;
+       background: linear-gradient(135deg, var(--symbios-teal-primary) 0%, var(--symbios-nature) 100%);
+       -webkit-background-clip: text;
+       -webkit-text-fill-color: transparent;
+       background-clip: text;
+       letter-spacing: 2px;
+   }
+
+   .brand-logo strong {
+       font-weight: 600;
+   }
+
+   h1 {
+       color: var(--symbios-teal-deep);
+       text-align: center;
+       margin-bottom: 12px;
+       font-size: 32px;
+       font-weight: 600;
+   }
+
+   .subtitle {
+       text-align: center;
+       color: var(--symbios-text-secondary);
+       margin-bottom: 35px;
+       font-size: 15px;
+       font-style: italic;
+   }
+
+   .tabs {
+       display: grid;
+       grid-template-columns: repeat(2, 1fr);
+       gap: 0;
+       margin-bottom: 40px;
+       border-bottom: 3px solid var(--symbios-teal-deep);
+   }
+
+   .tab {
+       padding: 18px 20px;
+       background: transparent;
+       border: none;
+       border-bottom: 3px solid transparent;
+       cursor: pointer;
+       font-size: 15px;
+       font-weight: 500;
+       color: var(--symbios-text-secondary);
+       transition: all 0.2s ease;
+       position: relative;
+       text-transform: uppercase;
+       letter-spacing: 0.5px;
+       font-size: 13px;
+   }
+
+   .tab::after {
+       content: '';
+       position: absolute;
+       bottom: -3px;
+       left: 0;
+       width: 0;
+       height: 3px;
+       background: linear-gradient(90deg, var(--symbios-teal-primary), var(--symbios-nature));
+       transition: width 0.3s ease;
+   }
+
+   .tab:hover {
+       background: var(--symbios-teal-bg);
+       color: var(--symbios-teal-primary);
+   }
+
+   .tab.active {
+       background: var(--symbios-teal-deep);
+       color: white;
+       font-weight: 600;
+   }
+
+   .tab.active::after {
+       width: 100%;
+   }
+
+   .tab-content {
+       display: none;
+       animation: fadeIn 0.4s ease-in;
+   }
+
+   .tab-content.active {
+       display: block;
+   }
+
+   @keyframes fadeIn {
+       from { opacity: 0; transform: translateY(10px); }
+       to { opacity: 1; transform: translateY(0); }
+   }
+
+   .info-section {
+       background: var(--symbios-teal-bg);
+       padding: 30px;
+       margin-bottom: 30px;
+       border-left: 4px solid var(--symbios-teal-primary);
+       border-top: 1px solid var(--symbios-border);
+       border-bottom: 1px solid var(--symbios-border);
+   }
+
+   .info-section h2 {
+       color: var(--symbios-teal-deep);
+       margin-bottom: 20px;
+       font-size: 18px;
+       font-weight: 700;
+       text-transform: uppercase;
+       letter-spacing: 1px;
+       padding-bottom: 12px;
+       border-bottom: 1px solid var(--symbios-teal-light);
+   }
+
+   .info-section h2::before {
+       content: '';
+       display: inline-block;
+       width: 6px;
+       height: 6px;
+       background: var(--symbios-teal-primary);
+       margin-right: 12px;
+       vertical-align: middle;
+   }
+
+   .info-section p {
+       color: var(--symbios-text-primary);
+       line-height: 1.8;
+       margin-bottom: 8px;
+   }
+
+   .info-section p strong {
+       color: var(--symbios-teal-primary);
+       font-weight: 600;
+   }
+
+   .form-section {
+       background: white;
+       padding: 30px;
+       margin-bottom: 30px;
+       border: 1px solid var(--symbios-border);
+       border-left: 4px solid var(--symbios-teal-medium);
+   }
+
+   .form-section h2 {
+       color: var(--symbios-teal-deep);
+       margin-bottom: 25px;
+       font-size: 18px;
+       font-weight: 700;
+       text-transform: uppercase;
+       letter-spacing: 1px;
+       padding-bottom: 15px;
+       border-bottom: 2px solid var(--symbios-teal-bg);
+   }
+
+   .form-group {
+       margin-bottom: 22px;
+   }
+
+   .form-group label {
+       display: block;
+       margin-bottom: 10px;
+       color: var(--symbios-text-primary);
+       font-weight: 600;
+       font-size: 15px;
+   }
+
+   .form-group input[type="text"] {
+       width: 100%;
+       padding: 14px 16px;
+       border: 1px solid var(--symbios-border);
+       border-left: 3px solid var(--symbios-border);
+       font-size: 15px;
+       background: white;
+       transition: all 0.2s;
+       color: var(--symbios-text-primary);
+   }
+
+   .form-group input:focus {
+       outline: none;
+       border-left-color: var(--symbios-teal-primary);
+       background: var(--symbios-teal-bg);
+   }
+
+   .question-block {
+       background: white;
+       padding: 25px 30px;
+       margin-bottom: 20px;
+       border: 1px solid var(--symbios-border);
+       border-left: 3px solid var(--symbios-teal-medium);
+       transition: border-left-color 0.2s;
+   }
+
+   .question-block:hover {
+       border-left-color: var(--symbios-teal-primary);
+       background: var(--symbios-teal-bg);
+   }
+
+   .question-block h3 {
+       color: var(--symbios-teal-deep);
+       margin-bottom: 16px;
+       font-size: 16px;
+       font-weight: 600;
+       line-height: 1.5;
+   }
+
+   .question-block h3 em {
+       color: var(--symbios-text-muted);
+       font-size: 14px;
+       font-weight: 400;
+   }
+
+   .checkbox-group, .radio-group {
+       display: flex;
+       flex-direction: column;
+       gap: 12px;
+       margin-top: 12px;
+   }
+
+   .checkbox-group label, .radio-group label {
+       display: flex;
+       align-items: center;
+       gap: 12px;
+       font-weight: 400;
+       cursor: pointer;
+       padding: 12px 10px;
+       transition: background 0.2s;
+       color: var(--symbios-text-primary);
+       border-left: 2px solid transparent;
+   }
+
+   .checkbox-group label:hover, .radio-group label:hover {
+       background: var(--symbios-teal-bg);
+       border-left-color: var(--symbios-teal-primary);
+   }
+
+   .checkbox-group input[type="checkbox"],
+   .radio-group input[type="radio"] {
+       width: 20px;
+       height: 20px;
+       cursor: pointer;
+       accent-color: var(--symbios-teal-primary);
+   }
+
+   .likert-scale {
+       display: grid;
+       grid-template-columns: repeat(5, 1fr);
+       gap: 2px;
+       margin-top: 16px;
+       background: var(--symbios-border);
+       border: 1px solid var(--symbios-border);
+   }
+
+   .likert-option {
+       text-align: center;
+       padding: 16px 12px;
+       background: white;
+       transition: all 0.2s;
+       border: none;
+   }
+
+   .likert-option:hover {
+       background: var(--symbios-teal-bg);
+   }
+
+   .likert-option:has(input[type="radio"]:checked) {
+       background: var(--symbios-teal-deep);
+       color: white;
+   }
+
+   .likert-option:has(input[type="radio"]:checked) label {
+       color: white;
+       font-weight: 600;
+   }
+
+   .likert-option input[type="radio"] {
+       display: block;
+       margin: 0 auto 8px;
+       width: 24px;
+       height: 24px;
+       cursor: pointer;
+       accent-color: var(--symbios-teal-primary);
+   }
+
+   .likert-option label {
+       font-size: 13px;
+       color: var(--symbios-text-secondary);
+       cursor: pointer;
+       line-height: 1.4;
+   }
+
+   .btn-primary {
+       background: var(--symbios-teal-deep);
+       color: white;
+       border: none;
+       padding: 18px 40px;
+       font-size: 16px;
+       font-weight: 600;
+       cursor: pointer;
+       width: 100%;
+       margin-top: 30px;
+       transition: all 0.2s;
+       text-transform: uppercase;
+       letter-spacing: 1px;
+       border-bottom: 3px solid var(--symbios-teal-primary);
+   }
+
+   .btn-primary:hover {
+       background: var(--symbios-teal-primary);
+       border-bottom-color: var(--symbios-nature);
+   }
+
+   .btn-primary:active {
+       transform: translateY(1px);
+       border-bottom-width: 1px;
+   }
+
+   .btn-secondary {
+       background: white;
+       color: var(--symbios-teal-primary);
+       border: 2px solid var(--symbios-teal-primary);
+       padding: 12px 32px;
+       font-size: 14px;
+       font-weight: 600;
+       cursor: pointer;
+       margin-top: 12px;
+       margin-right: 12px;
+       transition: all 0.2s;
+       text-transform: uppercase;
+       letter-spacing: 0.5px;
+   }
+
+   .btn-secondary:hover {
+       background: var(--symbios-teal-primary);
+       color: white;
+   }
+
+   .btn-danger {
+       background: white;
+       color: var(--symbios-danger);
+       border: 2px solid var(--symbios-danger);
+       padding: 10px 24px;
+       font-size: 13px;
+       font-weight: 600;
+       cursor: pointer;
+       margin-left: 12px;
+       transition: all 0.2s;
+       text-transform: uppercase;
+       letter-spacing: 0.5px;
+   }
+
+   .btn-danger:hover {
+       background: var(--symbios-danger);
+       color: white;
+   }
+
+   .prism-display {
+       display: grid;
+       grid-template-columns: 1fr 1fr;
+       gap: 50px;
+       margin: 50px 0;
+       padding: 40px;
+       background: white;
+       border: 1px solid var(--symbios-border);
+       border-top: 3px solid var(--symbios-teal-primary);
+       border-bottom: 3px solid var(--symbios-nature);
+   }
+
+   .prism-visual {
+       display: flex;
+       justify-content: center;
+       align-items: center;
+   }
+
+   .prism-visual svg {
+       filter: drop-shadow(0 4px 12px rgba(45, 122, 142, 0.15));
+   }
+
+   .axis-card {
+       display: grid;
+       grid-template-columns: 80px 1fr;
+       gap: 20px;
+       align-items: center;
+       padding: 20px;
+       margin-bottom: 2px;
+       background: white;
+       transition: all 0.2s;
+       border-left: 4px solid;
+   }
+
+   .axis-card:hover {
+       background: var(--symbios-teal-bg);
+   }
+
+   .axis-card.red {
+       border-left-color: var(--symbios-danger);
+   }
+
+   .axis-card.orange {
+       border-left-color: var(--symbios-warning);
+   }
+
+   .axis-card.green {
+       border-left-color: var(--symbios-success);
+   }
+
+   .axis-score {
+       font-size: 36px;
+       font-weight: 700;
+       min-width: 60px;
+       text-align: center;
+   }
+
+   .axis-score.red { color: var(--symbios-danger); }
+   .axis-score.orange { color: var(--symbios-warning); }
+   .axis-score.green { color: var(--symbios-success); }
+
+   .axis-info h3 {
+       margin-bottom: 6px;
+       color: var(--symbios-teal-deep);
+       font-weight: 600;
+   }
+
+   .axis-info p {
+       font-size: 14px;
+       color: var(--symbios-text-secondary);
+       line-height: 1.5;
+   }
+
+   .summary-box {
+       text-align: center;
+       padding: 50px 40px;
+       background: var(--symbios-teal-deep);
+       color: white;
+       margin-top: 50px;
+       border-top: 4px solid var(--symbios-teal-primary);
+       border-bottom: 4px solid var(--symbios-nature);
+   }
+
+   .summary-box h2 {
+       color: white;
+       font-size: 24px;
+       margin-bottom: 10px;
+       text-transform: uppercase;
+       letter-spacing: 2px;
+       font-weight: 700;
+   }
+
+   .summary-stats {
+       display: grid;
+       grid-template-columns: repeat(3, 1fr);
+       gap: 2px;
+       margin-top: 30px;
+       background: rgba(255, 255, 255, 0.1);
+       border: 1px solid rgba(255, 255, 255, 0.2);
+   }
+
+   .summary-stat {
+       background: rgba(255, 255, 255, 0.08);
+       padding: 25px 20px;
+       transition: background 0.2s;
+   }
+
+   .summary-stat:hover {
+       background: rgba(255, 255, 255, 0.15);
+   }
+
+   .summary-stat strong {
+       display: block;
+       font-size: 48px;
+       margin-bottom: 8px;
+       font-weight: 700;
+   }
+
+   .recommendations-section {
+       margin-top: 60px;
+       page-break-before: always;
+   }
+
+   .recommendations-section h2 {
+       color: var(--symbios-teal-deep);
+       margin-bottom: 30px;
+       border-bottom: 3px solid var(--symbios-teal-primary);
+       padding-bottom: 15px;
+       font-size: 22px;
+       font-weight: 700;
+       text-transform: uppercase;
+       letter-spacing: 1.5px;
+   }
+
+   .recommendation-card {
+       margin-bottom: 3px;
+       border-left: 4px solid;
+       background: white;
+   }
+
+   .recommendation-header {
+       display: flex;
+       justify-content: space-between;
+       align-items: center;
+       padding: 20px 25px;
+       margin-bottom: 0;
+       background: var(--symbios-bg-light);
+   }
+
+   .recommendation-header h3 {
+       color: var(--symbios-text-primary);
+       margin: 0;
+       font-size: 16px;
+       font-weight: 700;
+       text-transform: uppercase;
+       letter-spacing: 0.5px;
+   }
+
+   .recommendation-badge {
+       padding: 6px 16px;
+       font-size: 11px;
+       font-weight: 700;
+       color: white;
+       text-transform: uppercase;
+       letter-spacing: 0.8px;
+   }
+
+   .recommendation-body h4 {
+       color: var(--symbios-teal-deep);
+       margin-bottom: 15px;
+       padding: 20px 25px 0;
+       font-size: 15px;
+       font-weight: 600;
+   }
+
+   .recommendation-body ul {
+       margin-left: 40px;
+       padding: 0 25px 25px;
+       color: var(--symbios-text-primary);
+   }
+
+   .recommendation-body li {
+       margin-bottom: 12px;
+       line-height: 1.7;
+   }
+
+   .notes-section {
+       background: var(--symbios-bg-light);
+       padding: 30px;
+       border-left: 4px solid var(--symbios-teal-primary);
+       border-top: 1px solid var(--symbios-border);
+       border-bottom: 1px solid var(--symbios-border);
+       margin-top: 30px;
+   }
+
+   .notes-section h3 {
+       color: var(--symbios-teal-deep);
+       margin-bottom: 20px;
+       font-size: 16px;
+       font-weight: 700;
+       text-transform: uppercase;
+       letter-spacing: 1px;
+       padding-bottom: 15px;
+       border-bottom: 2px solid var(--symbios-teal-bg);
+   }
+
+   .notes-section textarea {
+       width: 100%;
+       padding: 16px;
+       border: 1px solid var(--symbios-border);
+       border-left: 3px solid var(--symbios-border);
+       font-size: 15px;
+       font-family: 'Segoe UI', sans-serif;
+       color: var(--symbios-text-primary);
+       resize: vertical;
+       min-height: 150px;
+   }
+
+   .notes-section textarea:focus {
+       outline: none;
+       border-left-color: var(--symbios-teal-primary);
+       background: white;
+   }
+
+   @media print {
+       body {
+           background: white !important;
+           padding: 0 !important;
+       }
+
+       .container {
+           box-shadow: none !important;
+           padding: 30px !important;
+           border: none !important;
+       }
+
+       .container::before,
+       .container::after {
+           display: none !important;
+       }
+
+       .header-brand {
+           display: block !important;
+           page-break-after: avoid !important;
+           -webkit-print-color-adjust: exact !important;
+           print-color-adjust: exact !important;
+       }
+
+       .header-brand::after {
+           -webkit-print-color-adjust: exact !important;
+           print-color-adjust: exact !important;
+       }
+
+       .brand-logo {
+           background: none !important;
+           -webkit-text-fill-color: #2d7a8e !important;
+           color: #2d7a8e !important;
+           -webkit-print-color-adjust: exact !important;
+           print-color-adjust: exact !important;
+       }
+
+       .tabs, .btn-secondary, .btn-primary, .btn-danger {
+           display: none !important;
+       }
+
+       .tab-content {
+           display: none !important;
+       }
+
+       #resultat {
+           display: block !important;
+       }
+
+       .summary-box {
+           background: var(--symbios-teal-deep) !important;
+           color: white !important;
+           -webkit-print-color-adjust: exact !important;
+           print-color-adjust: exact !important;
+       }
+
+       .prism-display {
+           background: white !important;
+       }
+
+       svg, polygon, circle {
+           -webkit-print-color-adjust: exact !important;
+           print-color-adjust: exact !important;
+       }
+   }
+
+   @media (max-width: 768px) {
+       .container {
+           padding: 30px 25px;
+       }
+
+       .container::before,
+       .container::after {
+           width: 25px;
+           height: 25px;
+       }
+
+       .prism-display {
+           grid-template-columns: 1fr;
+           gap: 30px;
+       }
+
+       .likert-scale {
+           grid-template-columns: 1fr;
+       }
+
+       .tabs {
+           grid-template-columns: 1fr;
+       }
+
+       .summary-stats {
+           grid-template-columns: 1fr;
+       }
+
+       .brand-logo {
+           font-size: 32px;
+       }
+
+       h1 {
+           font-size: 26px;
+       }
+   }
+```
+
+   </style>
+</head>
+<body>
+   <div class="container">
+       <div class="header-brand">
+           <div class="brand-logo">
+               Sym<strong>BIOS</strong> <span style="font-size: 0.7em; color: var(--symbios-teal-primary);">V&P</span>
+           </div>
+           <p style="color: var(--symbios-text-secondary); font-size: 14px; margin-top: 8px; font-style: italic;">
+               Là où le regard humain rencontre le code et interroge notre manière de ressentir
+           </p>
+       </div>
+
+```
+   <h1>🔍 Diagnostic PRISM Individuel</h1>
+   <p class="subtitle">Conseil en usage soutenable de l'IA conversationnelle</p>
+
+   <!-- ✅ AJOUT 1 : CADRAGE AVANT QUESTIONNAIRE -->
+   <div class="info-section">
+       <h2>🎯 À qui s'adresse ce diagnostic ?</h2>
+       <p>
+           <strong>PRISM INDIVIDUEL s'adresse aux professionnels qui utilisent déjà l'IA</strong>
+           (indépendants, cadres, dirigeants, formateurs) et souhaitent comprendre les
+           <strong>risques invisibles liés à leurs pratiques</strong>, avant qu'un incident ne survienne.
+       </p>
+       <p>
+           Ce diagnostic <strong>n'est ni un audit, ni une évaluation de performance</strong>.
+           Il vise à rendre visibles vos usages réels afin de vous permettre
+           <strong>d'agir en conscience</strong>.
+       </p>
+   </div>
+
+   <div class="tabs">
+       <button class="tab active" onclick="switchTab('questionnaire')">📋 Questionnaire</button>
+       <button class="tab" onclick="switchTab('resultat')">🎯 Diagnostic</button>
+   </div>
+
+   <!-- ONGLET QUESTIONNAIRE -->
+   <div id="questionnaire" class="tab-content active">
+       <div class="info-section">
+           <h2>💡 Instructions</h2>
+           <p>Répondez à chaque question en toute honnêteté. Il n'y a pas de bonne ou mauvaise réponse.</p>
+           <p>Les résultats reflètent vos pratiques déclarées, pas un niveau de compétence.</p>
+       </div>
+
+       <div class="form-section">
+           <h2>Informations</h2>
+           <div class="form-group">
+               <label>Nom / Prénom (optionnel) :</label>
+               <input type="text" id="nom" placeholder="Ex: Jean Dupont">
+           </div>
+           <div class="form-group">
+               <label>Date :</label>
+               <input type="text" id="date" placeholder="Ex: Janvier 2026">
+           </div>
+       </div>
+
+       <!-- Q1 -->
+       <div class="question-block">
+           <h3>Q1. J'utilise l'IA principalement pour : <em>(plusieurs réponses possibles)</em></h3>
+           <div class="checkbox-group">
+               <label><input type="checkbox" name="q1" value="Gagner du temps"> Gagner du temps sur des tâches répétitives</label>
+               <label><input type="checkbox" name="q1" value="Obtenir des idées"> Obtenir des idées ou de l'inspiration</label>
+               <label><input type="checkbox" name="q1" value="Compenser"> Compenser une difficulté (rédaction, organisation...)</label>
+               <label><input type="checkbox" name="q1" value="Apprendre"> Apprendre ou me former</label>
+               <label><input type="checkbox" name="q1" value="Autre"> Autre</label>
+           </div>
+       </div>
+
+       <!-- Q2 -->
+       <div class="question-block">
+           <h3>Q2. Quand je lance l'IA, je sais précisément ce que je veux en faire</h3>
+           <div class="likert-scale">
+               <div class="likert-option">
+                   <input type="radio" name="q2" value="1" id="q2_1">
+                   <label for="q2_1">1<br>Jamais</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q2" value="2" id="q2_2">
+                   <label for="q2_2">2<br>Rarement</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q2" value="3" id="q2_3" checked>
+                   <label for="q2_3">3<br>Parfois</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q2" value="4" id="q2_4">
+                   <label for="q2_4">4<br>Souvent</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q2" value="5" id="q2_5">
+                   <label for="q2_5">5<br>Toujours</label>
+               </div>
+           </div>
+       </div>
+
+       <!-- Q3 -->
+       <div class="question-block">
+           <h3>Q3. Mes échanges avec l'IA sont généralement :</h3>
+           <div class="radio-group">
+               <label><input type="radio" name="q3" value="Courts" checked> Courts et directs (1-2 messages)</label>
+               <label><input type="radio" name="q3" value="Moyens"> Moyens (3-10 messages)</label>
+               <label><input type="radio" name="q3" value="Longs"> Longs (>10 messages par session)</label>
+           </div>
+       </div>
+
+       <!-- Q4 -->
+       <div class="question-block">
+           <h3>Q4. Il m'arrive de reformuler plusieurs fois pour obtenir ce que je veux</h3>
+           <div class="likert-scale">
+               <div class="likert-option">
+                   <input type="radio" name="q4" value="1" id="q4_1">
+                   <label for="q4_1">1<br>Jamais</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q4" value="2" id="q4_2">
+                   <label for="q4_2">2<br>Rarement</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q4" value="3" id="q4_3" checked>
+                   <label for="q4_3">3<br>Parfois</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q4" value="4" id="q4_4">
+                   <label for="q4_4">4<br>Souvent</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q4" value="5" id="q4_5">
+                   <label for="q4_5">5<br>Systématiquement</label>
+               </div>
+           </div>
+       </div>
+
+       <!-- Q5 -->
+       <div class="question-block">
+           <h3>Q5. Après une session d'IA, je me sens : <em>(plusieurs réponses possibles)</em></h3>
+           <div class="checkbox-group">
+               <label><input type="checkbox" name="q5" value="Stimulé"> Stimulé·e intellectuellement</label>
+               <label><input type="checkbox" name="q5" value="Soulagé"> Soulagé·e d'avoir avancé</label>
+               <label><input type="checkbox" name="q5" value="Fatigué"> Fatigué·e mentalement</label>
+               <label><input type="checkbox" name="q5" value="Confus"> Confus·e ou dispersé·e</label>
+           </div>
+       </div>
+
+       <!-- Q6 -->
+       <div class="question-block">
+           <h3>Q6. Je vérifie systématiquement les informations fournies par l'IA</h3>
+           <div class="likert-scale">
+               <div class="likert-option">
+                   <input type="radio" name="q6" value="1" id="q6_1">
+                   <label for="q6_1">1<br>Jamais</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q6" value="2" id="q6_2">
+                   <label for="q6_2">2<br>Rarement</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q6" value="3" id="q6_3" checked>
+                   <label for="q6_3">3<br>Parfois</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q6" value="4" id="q6_4">
+                   <label for="q6_4">4<br>Souvent</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q6" value="5" id="q6_5">
+                   <label for="q6_5">5<br>Toujours</label>
+               </div>
+           </div>
+       </div>
+
+       <!-- Q7 -->
+       <div class="question-block">
+           <h3>Q7. Je partage avec l'IA : <em>(plusieurs réponses possibles)</em></h3>
+           <div class="checkbox-group">
+               <label><input type="checkbox" name="q7" value="Factuelles"> Des données factuelles uniquement</label>
+               <label><input type="checkbox" name="q7" value="Personnelles"> Des réflexions personnelles</label>
+               <label><input type="checkbox" name="q7" value="Confidentielles"> Des informations confidentielles (entreprise/clients)</label>
+               <label><input type="checkbox" name="q7" value="Intimes"> Des questionnements intimes</label>
+           </div>
+       </div>
+
+       <!-- Q8 -->
+       <div class="question-block">
+           <h3>Q8. Je réutilise les productions de l'IA :</h3>
+           <div class="radio-group">
+               <label><input type="radio" name="q8" value="Tel quel"> Tel quel</label>
+               <label><input type="radio" name="q8" value="Modifications mineures"> Avec modifications mineures</label>
+               <label><input type="radio" name="q8" value="Base à retravailler" checked> Comme base à retravailler entièrement</label>
+               <label><input type="radio" name="q8" value="Jamais"> Jamais directement</label>
+           </div>
+       </div>
+
+       <!-- Q9 -->
+       <div class="question-block">
+           <h3>Q9. Je sais quand arrêter une session d'IA</h3>
+           <div class="likert-scale">
+               <div class="likert-option">
+                   <input type="radio" name="q9" value="1" id="q9_1">
+                   <label for="q9_1">1<br>Non</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q9" value="2" id="q9_2">
+                   <label for="q9_2">2<br>Rarement</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q9" value="3" id="q9_3" checked>
+                   <label for="q9_3">3<br>Parfois</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q9" value="4" id="q9_4">
+                   <label for="q9_4">4<br>Souvent</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q9" value="5" id="q9_5">
+                   <label for="q9_5">5<br>Toujours</label>
+               </div>
+           </div>
+       </div>
+
+       <!-- Q10 -->
+       <div class="question-block">
+           <h3>Q10. Il m'arrive de continuer à utiliser l'IA alors que je n'en ai plus vraiment besoin</h3>
+           <div class="likert-scale">
+               <div class="likert-option">
+                   <input type="radio" name="q10" value="1" id="q10_1">
+                   <label for="q10_1">1<br>Jamais</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q10" value="2" id="q10_2">
+                   <label for="q10_2">2<br>Rarement</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q10" value="3" id="q10_3" checked>
+                   <label for="q10_3">3<br>Parfois</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q10" value="4" id="q10_4">
+                   <label for="q10_4">4<br>Souvent</label>
+               </div>
+               <div class="likert-option">
+                   <input type="radio" name="q10" value="5" id="q10_5">
+                   <label for="q10_5">5<br>Très souvent</label>
+               </div>
+           </div>
+       </div>
+
+       <!-- ✅ AJOUT 2 : PHRASE DE VALEUR AVANT LE BOUTON -->
+       <div class="info-section" style="margin-top: 30px;">
+           <p>
+               <strong>Ce diagnostic ne mesure pas votre niveau,</strong>
+               mais la <strong>soutenabilité de vos usages réels de l'IA</strong>,
+               au regard de votre attention, de vos données et de votre responsabilité.
+           </p>
+       </div>
+
+       <button class="btn-primary" onclick="genererDiagnostic()">📊 Générer le diagnostic</button>
+   </div>
+
+   <!-- ONGLET RÉSULTAT -->
+   <div id="resultat" class="tab-content">
+       <h1 style="text-align: center; margin-bottom: 10px;">PRISM</h1>
+       <p style="text-align: center; color: var(--symbios-text-secondary); margin-bottom: 40px;">
+           Diagnostic de vigilance individuelle - <span id="display_nom"></span> - <span id="display_date"></span>
+       </p>
+
+       <div class="prism-display">
+           <div class="prism-visual">
+               <svg viewBox="0 0 400 400" width="400" height="400">
+                   <circle cx="200" cy="200" r="160" fill="none" stroke="#d4e8ed" stroke-width="1"/>
+                   <circle cx="200" cy="200" r="120" fill="none" stroke="#d4e8ed" stroke-width="1"/>
+                   <circle cx="200" cy="200" r="80" fill="none" stroke="#d4e8ed" stroke-width="1"/>
+                   <circle cx="200" cy="200" r="40" fill="none" stroke="#d4e8ed" stroke-width="1"/>
+
+                   <line x1="200" y1="200" x2="200" y2="40" stroke="#d4e8ed" stroke-width="1"/>
+                   <line x1="200" y1="200" x2="352" y2="124" stroke="#d4e8ed" stroke-width="1"/>
+                   <line x1="200" y1="200" x2="294" y2="324" stroke="#d4e8ed" stroke-width="1"/>
+                   <line x1="200" y1="200" x2="106" y2="324" stroke="#d4e8ed" stroke-width="1"/>
+                   <line x1="200" y1="200" x2="48" y2="124" stroke="#d4e8ed" stroke-width="1"/>
+
+                   <polygon points="200,40 352,124 294,324 106,324 48,124"
+                            fill="none" stroke="#b8e5ed" stroke-width="2"/>
+
+                   <defs>
+                       <linearGradient id="prismGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                           <stop offset="0%" style="stop-color:#2d7a8e;stop-opacity:0.85" />
+                           <stop offset="100%" style="stop-color:#5fa89d;stop-opacity:0.85" />
+                       </linearGradient>
+                   </defs>
+
+                   <polygon id="dataPolygon" points=""
+                            fill="url(#prismGradient)"
+                            fill-opacity="0.7"
+                            stroke="#2d7a8e"
+                            stroke-width="3"
+                            stroke-linejoin="round"/>
+
+                   <g id="dataPoints"></g>
+
+                   <text x="200" y="25" text-anchor="middle" fill="#1a4d5c" font-size="14" font-weight="bold">P</text>
+                   <text x="365" y="130" text-anchor="start" fill="#1a4d5c" font-size="14" font-weight="bold">R</text>
+                   <text x="310" y="345" text-anchor="middle" fill="#1a4d5c" font-size="14" font-weight="bold">I</text>
+                   <text x="90" y="345" text-anchor="middle" fill="#1a4d5c" font-size="14" font-weight="bold">S</text>
+                   <text x="30" y="130" text-anchor="end" fill="#1a4d5c" font-size="14" font-weight="bold">M</text>
+               </svg>
+           </div>
+
+           <div class="axis-details" id="axisDetails"></div>
+       </div>
+
+       <div class="summary-box">
+           <h2>Vue d'ensemble</h2>
+           <div class="summary-stats">
+               <div class="summary-stat">
+                   <strong id="count_vigilance">0</strong>
+                   axes en vigilance
+               </div>
+               <div class="summary-stat">
+                   <strong id="count_attention">0</strong>
+                   axes en attention
+               </div>
+               <div class="summary-stat">
+                   <strong id="count_soutenable">0</strong>
+                   axes soutenables
+               </div>
+           </div>
+       </div>
+
+       <!-- RECOMMANDATIONS -->
+       <div class="recommendations-section">
+           <h2>💡 Recommandations personnalisées</h2>
+
+           <div id="recommandationsAuto">
+               <!-- Les recommandations automatiques seront générées ici -->
+           </div>
+
+           <div class="notes-section">
+               <h3>Notes complémentaires</h3>
+               <textarea id="recommandationsPerso" rows="8" placeholder="Ajoutez ici vos propres notes ou réflexions..."></textarea>
+           </div>
+       </div>
+
+       <!-- ✅ AJOUT 3 : REPOSITIONNEMENT APRÈS LES RÉSULTATS -->
+       <div class="info-section" style="margin-top: 40px;">
+           <h2>📌 À retenir</h2>
+           <p>
+               Ce diagnostic constitue un <strong>point de départ</strong>.
+               Il ne remplace ni une politique d'entreprise,
+               ni un cadre juridique ou organisationnel formalisé.
+           </p>
+           <p>
+               Il permet toutefois de <strong>prendre conscience de ses usages</strong>,
+               d'identifier des zones de vigilance,
+               et de poser les premières actions nécessaires
+               vers un usage plus soutenable de l'IA.
+           </p>
+       </div>
+
+       <div style="margin-top: 30px; text-align: center;">
+           <button class="btn-secondary" onclick="switchTab('questionnaire')">← Retour au questionnaire</button>
+           <button class="btn-secondary" onclick="window.print()">🖨️ Imprimer / Sauvegarder en PDF</button>
+           <button class="btn-danger" onclick="reinitialiser()">🗑️ Recommencer</button>
+       </div>
+   </div>
+```
+
+   </div>
+
+   <script>
+       function switchTab(tabName) {
+           document.querySelectorAll('.tab-content').forEach(tab => {
+               tab.classList.remove('active');
+           });
+           document.querySelectorAll('.tab').forEach(btn => {
+               btn.classList.remove('active');
+           });
+
+           document.getElementById(tabName).classList.add('active');
+           event.target.classList.add('active');
+       }
+
+       function getCheckedValues(name) {
+           const checkboxes = document.querySelectorAll(`input[name="${name}"]:checked`);
+           return Array.from(checkboxes).map(cb => cb.value);
+       }
+
+       function getRadioValue(name) {
+           const radio = document.querySelector(`input[name="${name}"]:checked`);
+           return radio ? radio.value : null;
+       }
+
+       function calculerScores() {
+           const q1 = getCheckedValues('q1');
+           const q2 = parseInt(getRadioValue('q2') || 3);
+           const q3 = getRadioValue('q3') || 'Moyens';
+           const q4 = parseInt(getRadioValue('q4') || 3);
+           const q5 = getCheckedValues('q5');
+           const q6 = parseInt(getRadioValue('q6') || 3);
+           const q7 = getCheckedValues('q7');
+           const q8 = getRadioValue('q8') || 'Base à retravailler';
+           const q9 = parseInt(getRadioValue('q9') || 3);
+           const q10 = parseInt(getRadioValue('q10') || 3);
+
+           const scores = {};
+           const constats = {};
+
+           // P - POSTURE
+           let scoreP = q2;
+           if (q1.includes('Compenser') && q2 <= 2) {
+               scoreP = Math.max(1, scoreP - 1);
+           }
+           scores.P = scoreP;
+           constats.P = q2 <= 2 ? "Intention d'usage peu claire" : q2 >= 4 ? "Posture claire et intentionnelle" : "Posture à clarifier";
+
+           // R - RYTHME
+           let scoreR = 3;
+           if (q3 === 'Courts') scoreR = 4;
+           else if (q3 === 'Longs') scoreR = 2;
+           if (q4 >= 4) scoreR = Math.max(1, scoreR - 1);
+           scores.R = scoreR;
+           constats.R = q4 >= 4 ? "Beaucoup de reformulations nécessaires" : q3 === 'Courts' ? "Interactions courtes et efficaces" : "Rythme modéré";
+
+           // I - INTENSITÉ
+           let scoreI = q6;
+           if (q5.includes('Fatigué') || q5.includes('Confus')) {
+               scoreI = Math.max(1, scoreI - 1);
+           }
+           scores.I = scoreI;
+           constats.I = q6 <= 2 ? "Vérification insuffisante" : q5.includes('Fatigué') ? "Fatigue cognitive présente" : "Intensité maîtrisée";
+
+           // S - SURFACE D'ÉCHANGE
+           let scoreS = 4;
+           if (q7.includes('Confidentielles') || q7.includes('Intimes')) {
+               scoreS = 2;
+           }
+           if (q8 === 'Tel quel') {
+               scoreS = Math.max(1, scoreS - 1);
+           }
+           scores.S = scoreS;
+           constats.S = scoreS <= 2 ? "Données sensibles partagées" : q8 === 'Tel quel' ? "Copie directe des productions" : "Surface maîtrisée";
+
+           // M - MAÎTRISE DU DÉCROCHAGE
+           let scoreM = q9;
+           if (q10 >= 4) {
+               scoreM = Math.max(1, scoreM - 1);
+           }
+           scores.M = scoreM;
+           constats.M = q10 >= 4 ? "Difficulté à décrocher" : q9 >= 4 ? "Bon contrôle du décrochage" : "Décrochage à améliorer";
+
+           return {scores, constats};
+       }
+
+       function calculerCoordonnees(score, position) {
+           const centreX = 200;
+           const centreY = 200;
+           const rayonMax = 160;
+
+           const angles = [-90, -18, 54, 126, 198];
+           const angleRad = angles[position] * Math.PI / 180;
+           const rayon = rayonMax * (score / 5);
+
+           const x = centreX + rayon * Math.cos(angleRad);
+           const y = centreY + rayon * Math.sin(angleRad);
+
+           return {x: Math.round(x), y: Math.round(y)};
+       }
+
+       function getCouleur(score) {
+           if (score >= 4) return 'green';
+           if (score >= 2) return 'orange';
+           return 'red';
+       }
+
+       function getCouleurHex(score) {
+           if (score >= 4) return '#27ae60';
+           if (score >= 2) return '#f39c12';
+           return '#e74c3c';
+       }
+
+       function genererRecommandations(scores) {
+           const recommandations = [];
+
+           if (scores.P < 2) {
+               recommandations.push({
+                   axe: 'P - POSTURE',
+                   niveau: 'Prioritaire',
+                   couleur: 'red',
+                   titre: 'Clarifier votre intention d\'usage',
+                   actions: [
+                       'Avant chaque session, notez en une phrase ce que vous souhaitez accomplir',
+                       'Demandez-vous : "Pourquoi maintenant ?" avant de lancer l\'IA',
+                       'Identifiez si vous utilisez l\'IA de manière productive ou compensatoire'
+                   ]
+               });
+           } else if (scores.P < 4) {
+               recommandations.push({
+                   axe: 'P - POSTURE',
+                   niveau: 'Recommandé',
+                   couleur: 'orange',
+                   titre: 'Renforcer votre posture',
+                   actions: [
+                       'Prenez une pause réflexive avant chaque utilisation',
+                       'Tenez un journal de vos usages pour mieux comprendre vos besoins'
+                   ]
+               });
+           }
+
+           if (scores.R < 2) {
+               recommandations.push({
+                   axe: 'R - RYTHME',
+                   niveau: 'Prioritaire',
+                   couleur: 'red',
+                   titre: 'Maîtriser votre rythme d\'interaction',
+                   actions: [
+                       'Limitez vos sessions à 15-20 minutes maximum',
+                       'Apprenez les techniques de "prompt engineering" pour être plus efficace',
+                       'Préparez vos demandes à l\'avance pour éviter les reformulations multiples'
+                   ]
+               });
+           } else if (scores.R < 4) {
+               recommandations.push({
+                   axe: 'R - RYTHME',
+                   niveau: 'Recommandé',
+                   couleur: 'orange',
+                   titre: 'Optimiser vos interactions',
+                   actions: [
+                       'Structurez vos demandes de manière plus claire',
+                       'Notez ce qui fonctionne bien pour reproduire les bonnes pratiques'
+                   ]
+               });
+           }
+
+           if (scores.I < 2) {
+               recommandations.push({
+                   axe: 'I - INTENSITÉ',
+                   niveau: 'Prioritaire',
+                   couleur: 'red',
+                   titre: 'Protéger votre capacité critique',
+                   actions: [
+                       'Vérifiez TOUJOURS les informations importantes',
+                       'Faites des pauses régulières pour éviter la fatigue cognitive',
+                       'Ne faites pas confiance aveuglément aux réponses de l\'IA',
+                       'Notez les erreurs que vous détectez pour mieux les repérer à l\'avenir'
+                   ]
+               });
+           } else if (scores.I < 4) {
+               recommandations.push({
+                   axe: 'I - INTENSITÉ',
+                   niveau: 'Recommandé',
+                   couleur: 'orange',
+                   titre: 'Renforcer vos pratiques de vérification',
+                   actions: [
+                       'Double-vérifiez les contenus sensibles ou importants',
+                       'Prenez conscience des moments de fatigue'
+                   ]
+               });
+           }
+
+           if (scores.S < 2) {
+               recommandations.push({
+                   axe: 'S - SURFACE D\'ÉCHANGE',
+                   niveau: 'Prioritaire',
+                   couleur: 'red',
+                   titre: 'Sécuriser vos données et préserver vos compétences',
+                   actions: [
+                       'Ne partagez JAMAIS d\'informations confidentielles ou intimes',
+                       'Réécrivez systématiquement les productions de l\'IA avec vos propres mots',
+                       'Utilisez l\'IA comme aide, pas comme substitut à votre réflexion',
+                       'Pensez aux implications RGPD de ce que vous partagez'
+                   ]
+               });
+           } else if (scores.S < 4) {
+               recommandations.push({
+                   axe: 'S - SURFACE D\'ÉCHANGE',
+                   niveau: 'Recommandé',
+                   couleur: 'orange',
+                   titre: 'Améliorer vos pratiques de réutilisation',
+                   actions: [
+                       'Personnalisez davantage les productions de l\'IA',
+                       'Restez vigilant sur les données que vous partagez'
+                   ]
+               });
+           }
+
+           if (scores.M < 2) {
+               recommandations.push({
+                   axe: 'M - MAÎTRISE DU DÉCROCHAGE',
+                   niveau: 'Prioritaire',
+                   couleur: 'red',
+                   titre: 'Installer des rituels de déconnexion',
+                   actions: [
+                       'Définissez à l\'avance quand vous arrêterez ("quand j\'aurai obtenu X")',
+                       'Mettez un timer pour limiter vos sessions',
+                       'Distinguez usage productif et procrastination',
+                       'Alternez entre IA et autres méthodes de travail'
+                   ]
+               });
+           } else if (scores.M < 4) {
+               recommandations.push({
+                   axe: 'M - MAÎTRISE DU DÉCROCHAGE',
+                   niveau: 'Recommandé',
+                   couleur: 'orange',
+                   titre: 'Clarifier vos moments d\'arrêt',
+                   actions: [
+                       'Observez-vous : "Pourquoi je continue ?"',
+                       'Valorisez votre capacité à vous arrêter au bon moment'
+                   ]
+               });
+           }
+
+           return recommandations;
+       }
+
+       function afficherRecommandations(scores) {
+           const reco = genererRecommandations(scores);
+           const container = document.getElementById('recommandationsAuto');
+
+           if (reco.length === 0) {
+               container.innerHTML = '<p style="color: #27ae60; font-weight: bold; padding: 20px; border-left: 4px solid #27ae60; background: #e8f5e9;">✅ Excellent ! Vos pratiques sont globalement soutenables.</p>';
+               return;
+           }
+
+           let html = '';
+
+           reco.forEach(r => {
+               const borderColor = r.couleur === 'red' ? '#e74c3c' : '#f39c12';
+               const bgColor = r.couleur === 'red' ? '#ffebee' : '#fff8e1';
+               const badgeBg = r.couleur === 'red' ? '#e74c3c' : '#f39c12';
+               const badge = r.niveau === 'Prioritaire' ? '🔴 PRIORITAIRE' : '🟠 RECOMMANDÉ';
+
+               html += `
+               <div class="recommendation-card" style="border-left-color: ${borderColor};">
+                   <div class="recommendation-header" style="background: ${bgColor};">
+                       <h3>${r.axe}</h3>
+                       <span class="recommendation-badge" style="background: ${badgeBg};">${badge}</span>
+                   </div>
+                   <div class="recommendation-body">
+                       <h4>→ ${r.titre}</h4>
+                       <ul>
+                           ${r.actions.map(action => `<li>${action}</li>`).join('')}
+                       </ul>
+                   </div>
+               </div>
+               `;
+           });
+
+           container.innerHTML = html;
+       }
+
+       function genererDiagnostic() {
+           const nom = document.getElementById('nom').value || '[Utilisateur]';
+           const date = document.getElementById('date').value || new Date().toLocaleDateString('fr-FR', {month: 'long', year: 'numeric'});
+
+           document.getElementById('display_nom').textContent = nom;
+           document.getElementById('display_date').textContent = date;
+
+           const {scores, constats} = calculerScores();
+
+           const coords = [
+               calculerCoordonnees(scores.P, 0),
+               calculerCoordonnees(scores.R, 1),
+               calculerCoordonnees(scores.I, 2),
+               calculerCoordonnees(scores.S, 3),
+               calculerCoordonnees(scores.M, 4)
+           ];
+
+           const pointsStr = coords.map(c => `${c.x},${c.y}`).join(' ');
+           document.getElementById('dataPolygon').setAttribute('points', pointsStr);
+
+           const pointsGroup = document.getElementById('dataPoints');
+           pointsGroup.innerHTML = '';
+
+           const axes = ['P', 'R', 'I', 'S', 'M'];
+           coords.forEach((coord, i) => {
+               const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+               circle.setAttribute('cx', coord.x);
+               circle.setAttribute('cy', coord.y);
+               circle.setAttribute('r', '8');
+               circle.setAttribute('fill', getCouleurHex(scores[axes[i]]));
+               circle.setAttribute('stroke', 'white');
+               circle.setAttribute('stroke-width', '2');
+               pointsGroup.appendChild(circle);
+           });
+
+           const axisDetails = document.getElementById('axisDetails');
+           axisDetails.innerHTML = '';
+
+           const axesInfo = [
+               {code: 'P', nom: 'P - POSTURE', score: scores.P, constat: constats.P},
+               {code: 'R', nom: 'R - RYTHME', score: scores.R, constat: constats.R},
+               {code: 'I', nom: 'I - INTENSITÉ', score: scores.I, constat: constats.I},
+               {code: 'S', nom: 'S - SURFACE D\'ÉCHANGE', score: scores.S, constat: constats.S},
+               {code: 'M', nom: 'M - MAÎTRISE DU DÉCROCHAGE', score: scores.M, constat: constats.M}
+           ];
+
+           axesInfo.forEach(axe => {
+               const couleur = getCouleur(axe.score);
+               const card = document.createElement('div');
+               card.className = `axis-card ${couleur}`;
+               card.innerHTML = `
+                   <div class="axis-score ${couleur}">${axe.score}</div>
+                   <div class="axis-info">
+                       <h3>${axe.nom}</h3>
+                       <p>${axe.constat}</p>
+                   </div>
+               `;
+               axisDetails.appendChild(card);
+           });
+
+           let vigilance = 0, attention = 0, soutenable = 0;
+           Object.values(scores).forEach(score => {
+               if (score < 2) vigilance++;
+               else if (score < 4) attention++;
+               else soutenable++;
+           });
+
+           document.getElementById('count_vigilance').textContent = vigilance;
+           document.getElementById('count_attention').textContent = attention;
+           document.getElementById('count_soutenable').textContent = soutenable;
+
+           afficherRecommandations(scores);
+
+           switchTab('resultat');
+       }
+
+       function reinitialiser() {
+           if (confirm('⚠️ Cela effacera toutes vos réponses. Continuer ?')) {
+               document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+               document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                   if (radio.value === '3') radio.checked = true;
+                   else radio.checked = false;
+               });
+               document.querySelectorAll('input[type="text"]').forEach(input => input.value = '');
+               document.getElementById('recommandationsPerso').value = '';
+               switchTab('questionnaire');
+           }
+       }
+
+       window.onload = function() {
+           const now = new Date();
+           const mois = now.toLocaleDateString('fr-FR', {month: 'long'});
+           const annee = now.getFullYear();
+           document.getElementById('date').value = mois.charAt(0).toUpperCase() + mois.slice(1) + ' ' + annee;
+       };
+   </script>
+
+</body>
+</html>
